@@ -13,11 +13,20 @@ const TRIES_PER_MODEL = 2;
 const TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 120000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function chain() {
-  const fromEnv = process.env.GEMINI_MODEL_CHAIN;
+// Per-stage defaults. The director only rearranges your own sentences, so it starts on the
+// fast lite model (about 2 s). The bigger models are its backup. The strategist keeps the big model first.
+const DEFAULT_CHAINS = {
+  director: ["gemini-3.1-flash-lite", "gemini-3.5-flash", "gemini-3.6-flash", MODEL],
+};
+const DEFAULT_CHAIN = [MODEL, "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"];
+
+// Order of precedence: GEMINI_MODEL_CHAIN (all stages), then GEMINI_MODEL_CHAIN_<STAGE>, then the defaults above.
+function chain(label) {
+  const stageEnv = label ? process.env["GEMINI_MODEL_CHAIN_" + String(label).toUpperCase()] : "";
+  const fromEnv = process.env.GEMINI_MODEL_CHAIN || stageEnv;
   const list = fromEnv
     ? fromEnv.split(",").map((s) => s.trim()).filter(Boolean)
-    : [MODEL, "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"];
+    : (DEFAULT_CHAINS[label] || DEFAULT_CHAIN);
   return [...new Set(list)];
 }
 
@@ -41,7 +50,7 @@ function withTimeout(promise, ms) {
 }
 
 async function generate(ai, label, params) {
-  const models = chain();
+  const models = chain(label);
   const p = persona.build(label);
   console.log(`[persona] ${label}: ${p.full ? `full, ${p.themeCount} approved theme(s)` : "light (voice and scripture rules only)"}`);
   const withPersona = {

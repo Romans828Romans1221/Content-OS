@@ -15,6 +15,7 @@ const { generateChecked } = require("./generate");
 const { validateStrategist, validateDirector } = require("./validate");
 const { normalizeAngles, presentAngles } = require("./angles");
 const { verifyQuotes } = require("./fidelity");
+const { bannedProblems, traceScript } = require("./scriptcheck");
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((a) => {
@@ -145,16 +146,28 @@ async function main() {
   // Stage 3: creative director. No stock-footage search; matching to your own B-roll comes in Sprint 6.
   let director;
   try {
-    const res = await generateChecked(ai, "director", validateDirector, {
+    const res = await generateChecked(ai, "director", (d) => validateDirector(d).concat(bannedProblems(d)), {
           contents:
             "From these angles, return JSON {hook, script_body, camera_setup, editing_cues, broll_query, beat_query}. " +
-            "script_body is 75-150 words. camera_setup must be low-energy and realistic. " +
+            "Build the script ONLY from the author's own sentences in the source quotes: trim them, reorder them, join them, but do not write new sentences. " +
+            "The only sentence you may add is ONE short opening line that names the passage the author named, for example: This week I was in Matthew 25. " +
+            "Never write sentences about the author's own feelings, experiences, struggles or resolutions unless those exact words are in the source. " +
+            "Pick ONE passage or idea, the one with the strongest source quote, and stay with it. Do not mix passages. " +
+            "Never swap a specific word for a softer general one (keep gospel, Christ and Spirit, do not turn them into purpose or a higher calling). " +
+            "script_body is 75-150 words and continues after the hook, so do not repeat the hook inside it. The hook is one short line, 15 words or fewer, taken from the author's own words. " +
+            "camera_setup must be low-energy and realistic. " +
             "Do not add ideas that are not in the angles.\n\n" +
             JSON.stringify(presentAngles(angles.angles)),
           config: { responseMimeType: "application/json" },
         });
     director = JSON.parse(res.text);
     director.model_used = res.modelUsed;
+    director.script_check = traceScript(director, fidelitySource);
+    console.log(`[script] ${director.script_check.untraced.length} of ${director.script_check.sentences} sentence(s) not traceable to your writing`);
+    for (const u of director.script_check.untraced) console.log(`[script]   check this: ${u}`);
+    if (director.script_check.ratio > 0.4) {
+      await alert.send(`Script check on ${path.basename(filePath)}: ${director.script_check.untraced.length} of ${director.script_check.sentences} sentences are not traceable to your own writing.`);
+    }
     record(3, "director", true, `hook: ${String(director.hook).slice(0, 40)}`);
   } catch (err) {
     await fail(3, "director", err);
@@ -163,7 +176,7 @@ async function main() {
 
   // Stage 4: package. One folder per item; nothing overwritten.
   try {
-    const date = new Date().toISOString().slice(0, 10);
+    const date = new Date().toLocaleDateString("en-CA");
     const dir = path.join(FOLDERS.ready, `${date}_${slugify(baseName)}`);
     fs.mkdirSync(dir, { recursive: true });
     const pkg = {

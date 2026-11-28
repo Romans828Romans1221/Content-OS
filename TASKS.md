@@ -46,6 +46,9 @@ Legend: `[x]` done, `[ ]` to do. Format: ID (priority, minutes, depends on) task
 - [x] 3B.4 (P0, 40m, 1.7) Schema validator, one retry, then alert. TEST: malformed fixture retries once then alerts.
 - [x] 3B.5 (P0, 30m, 3B.4) Angles may return `not_present` instead of being padded; `unsupported` must be an array. Found Nov 21: forced "faith" and "technical" angles on a thin audio. TEST: the Austin sample returns technical as not_present.
 - [ ] 3B.6 (P1, 45m, 3B.3) Intensifier check: flag strengthening words in the script (completely, deeply, absolutely) that are not in the source. Found Nov 21: "very different" became "completely different". TEST: Austin item flags "completely".
+- [x] 3B.7 Script trace check: every script sentence compared with your source, untraceable sentences flagged and Slack-alerted over 40%; banned words are a hard check; director builds only from your own sentences (scriptcheck.js)
+- [ ] 2B.6 Split the weekly breakdown by passage heading so each meditation becomes its own script (no mixing passages)
+- [ ] 1.15 Model memory: skip models that failed in the last 10 minutes and start with the last one that worked
 
 ## Epic 4: Vault
 - [x] 4A.1 (P0, 40m) HUSTLE: Supabase project + content_vault table. TEST: `select count(*) from content_vault` returns 0.

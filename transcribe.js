@@ -15,7 +15,7 @@ const { generateChecked } = require("./generate");
 const { validateStrategist, validateDirector } = require("./validate");
 const { normalizeAngles, presentAngles } = require("./angles");
 const { verifyQuotes } = require("./fidelity");
-const { bannedProblems, traceScript } = require("./scriptcheck");
+const { bannedProblems, traceScript, dedupeScript } = require("./scriptcheck");
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((a) => {
@@ -150,21 +150,31 @@ async function main() {
           contents:
             "From these angles, return JSON {hook, script_body, camera_setup, editing_cues, broll_query, beat_query}. " +
             "Build the script ONLY from the author's own sentences in the source quotes: trim them, reorder them, join them, but do not write new sentences. " +
-            "The only sentence you may add is ONE short opening line that names the passage the author named, for example: This week I was in Matthew 25. " +
+            "Every sentence in script_body must be copied from the AUTHOR'S SOURCE below, word for word. You may trim a sentence or join two, but do not paraphrase, summarize, add a conclusion, add an opening line or add any sentence of your own. " +
             "Never write sentences about the author's own feelings, experiences, struggles or resolutions unless those exact words are in the source. " +
             "Pick ONE passage or idea, the one with the strongest source quote, and stay with it. Do not mix passages. " +
             "Never swap a specific word for a softer general one (keep gospel, Christ and Spirit, do not turn them into purpose or a higher calling). " +
-            "script_body is 75-150 words and continues after the hook, so do not repeat the hook inside it. The hook is one short line, 15 words or fewer, taken from the author's own words. " +
+            "script_body is at most 150 words. If the passage is short, make the script short: never repeat a sentence to fill space. It continues after the hook, so do not repeat the hook inside it. The hook is one short line, 15 words or fewer, taken from the author's own words. " +
             "camera_setup must be low-energy and realistic. " +
-            "Do not add ideas that are not in the angles.\n\n" +
-            JSON.stringify(presentAngles(angles.angles)),
+            "Do not add ideas that are not in the author's source.\n\n" +
+            "STRONGEST QUOTES BY ANGLE:\n" +
+            JSON.stringify(Object.fromEntries(Object.entries(presentAngles(angles.angles)).map(([k, a]) => [k, a.source_quotes]))) +
+            "\n\nAUTHOR'S SOURCE (the only material you may use):\n" +
+            fidelitySource,
           config: { responseMimeType: "application/json" },
         });
     director = JSON.parse(res.text);
     director.model_used = res.modelUsed;
+    const dd = dedupeScript(director);
+    if (dd.removed.length) {
+      director.removed_repeats = dd.removed;
+      console.log(`[script] removed ${dd.removed.length} repeated sentence(s)`);
+    }
+    if (dd.hookInside) console.log("[script] note: the hook text also appears inside the script");
+    if (args.passage) director.opener = `This week I was in ${args.passage}.`;
     director.script_check = traceScript(director, fidelitySource);
     console.log(`[script] ${director.script_check.untraced.length} of ${director.script_check.sentences} sentence(s) not traceable to your writing`);
-    for (const u of director.script_check.untraced) console.log(`[script]   check this: ${u}`);
+    for (const d of director.script_check.details) console.log(`[script]   check this (${d.share}% yours): ${d.sentence}\n[script]     not from you: ${d.new_words}`);
     if (director.script_check.ratio > 0.4) {
       await alert.send(`Script check on ${path.basename(filePath)}: ${director.script_check.untraced.length} of ${director.script_check.sentences} sentences are not traceable to your own writing.`);
     }
@@ -182,6 +192,7 @@ async function main() {
     const pkg = {
       item_id: path.basename(dir),
       source_file: path.basename(filePath),
+      passage: args.passage || null,
       transcript: angles.transcript,
       angles: angles.angles,
       director,

@@ -31,7 +31,7 @@ function validateDirector(d) {
   if (!(isStr(cues) || (Array.isArray(cues) && cues.length > 0))) problems.push("editing_cues is missing or empty");
   if (isStr(d.script_body)) {
     const words = d.script_body.trim().split(/\s+/).length;
-    if (words < 60 || words > 180) problems.push(`script_body has ${words} words, it must be 75 to 150`);
+    if (words < 40 || words > 180) problems.push(`script_body has ${words} words, it must be 40 to 150`);
   }
   return problems;
 }

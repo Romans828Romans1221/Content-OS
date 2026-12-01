@@ -55,7 +55,7 @@ for (const p of parts) {
   const f = path.join(out, `${p.name}.md`);
   fs.writeFileSync(f, p.body + "\n");
   console.log(`\n===== ${p.passage} =====`);
-  const r = spawnSync(process.execPath, ["transcribe.js", `--file=${f}`], { stdio: "inherit" });
+  const r = spawnSync(process.execPath, ["transcribe.js", `--file=${f}`, `--passage=${p.passage}`], { stdio: "inherit" });
   results.push([p.passage, r.status === 0 ? "done" : "FAILED (see above)"]);
 }
 console.log("\nSummary:");

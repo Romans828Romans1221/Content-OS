@@ -37,17 +37,45 @@ const grams = (t, n) => {
   return out;
 };
 
+const splitSentences = (text) =>
+  String(text || "").split(/(?<=[.!?])\s+/).map((x) => x.trim()).filter(Boolean);
+
+// A sentence is checked word by word. A word is "yours" if it sits inside a run of n words that also
+// appears in your source. A sentence is flagged when under 80% of its words are yours, and the
+// words that are not yours are listed so you can see exactly what the AI added.
 function traceScript(director, sourceText, n = 4) {
   const known = new Set(grams(tokens(sourceText), n));
-  const sentences = String(director.script_body || "")
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const untraced = sentences.filter((s) => {
+  const sentences = splitSentences(director.script_body);
+  const details = [];
+  for (const s of sentences) {
     const t = tokens(s);
-    return t.length >= n && !grams(t, n).some((g) => known.has(g));
-  });
-  return { sentences: sentences.length, untraced, ratio: sentences.length ? untraced.length / sentences.length : 0 };
+    if (t.length < n) continue;
+    const covered = new Array(t.length).fill(false);
+    for (let i = 0; i + n <= t.length; i++) {
+      if (known.has(t.slice(i, i + n).join(" "))) for (let j = i; j < i + n; j++) covered[j] = true;
+    }
+    const share = covered.filter(Boolean).length / t.length;
+    if (share < 0.8) details.push({ sentence: s, share: Math.round(share * 100), new_words: t.filter((_, i) => !covered[i]).join(" ") });
+  }
+  const untraced = details.map((d) => d.sentence);
+  return { sentences: sentences.length, untraced, details, ratio: sentences.length ? untraced.length / sentences.length : 0 };
 }
 
-module.exports = { bannedProblems, traceScript };
+// Removes sentences that repeat (or repeat the hook exactly). Only deletes, never adds words.
+function dedupeScript(director) {
+  const key = (s) => tokens(s).join(" ");
+  const seen = new Set([key(director.hook)]);
+  const kept = [];
+  const removed = [];
+  for (const s of splitSentences(director.script_body)) {
+    const k = key(s);
+    if (k && seen.has(k)) removed.push(s);
+    else { seen.add(k); kept.push(s); }
+  }
+  if (removed.length) director.script_body = kept.join(" ");
+  const hookKey = key(director.hook);
+  const hookInside = !!hookKey && key(director.script_body).includes(hookKey);
+  return { removed, hookInside };
+}
+
+module.exports = { bannedProblems, traceScript, dedupeScript };

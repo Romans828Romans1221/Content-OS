@@ -47,6 +47,8 @@ Legend: `[x]` done, `[ ]` to do. Format: ID (priority, minutes, depends on) task
 - [x] 3B.5 (P0, 30m, 3B.4) Angles may return `not_present` instead of being padded; `unsupported` must be an array. Found Nov 21: forced "faith" and "technical" angles on a thin audio. TEST: the Austin sample returns technical as not_present.
 - [ ] 3B.6 (P1, 45m, 3B.3) Intensifier check: flag strengthening words in the script (completely, deeply, absolutely) that are not in the source. Found Nov 21: "very different" became "completely different". TEST: Austin item flags "completely".
 - [x] 3B.7 Script trace check: every script sentence compared with your source, untraceable sentences flagged and Slack-alerted over 40%; banned words are a hard check; director builds only from your own sentences (scriptcheck.js)
+- [x] 3B.7b Word-level trace check (flags sentences under 80% your words and lists the added words); director sees only your quotes and source, not AI summaries
+- [x] 3B.8 Repeated sentences removed by code, passage opener added by code, short passages no longer padded
 - [x] 2B.6 Split the weekly breakdown by passage heading so each meditation becomes its own script (split.js, one pipeline run per passage)
 - [x] 1.15 Per-stage model chains: director starts on gemini-3.1-flash-lite (about 2 s, was 50+ s), strategist keeps the big model first
 - [ ] 1.16 Model memory: skip models that failed in the last 10 minutes and start with the last one that worked

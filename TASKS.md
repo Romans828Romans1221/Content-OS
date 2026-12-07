@@ -53,6 +53,7 @@ Legend: `[x]` done, `[ ]` to do. Format: ID (priority, minutes, depends on) task
 - [x] 1.15 Per-stage model chains: director starts on gemini-3.1-flash-lite (about 2 s, was 50+ s), strategist keeps the big model first
 - [ ] 1.16 Model memory: skip models that failed in the last 10 minutes and start with the last one that worked
 - [x] 1.17 Test harness: gate.js importable, npm test runs fixtures for every gate rule. TEST: npm test shows 7 passing
+- [x] 1.18 Tests for scriptcheck.js and packs.js. TEST: npm test shows 24 passing
 
 ## Epic 4: Vault
 - [x] 4A.1 (P0, 40m) HUSTLE: Supabase project + content_vault table. TEST: `select count(*) from content_vault` returns 0.

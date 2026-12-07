@@ -58,7 +58,7 @@ Legend: `[x]` done, `[ ]` to do. Format: ID (priority, minutes, depends on) task
 
 ## Epic 4: Vault
 - [x] 4A.1 (P0, 40m) HUSTLE: Supabase project + content_vault table. TEST: `select count(*) from content_vault` returns 0.
-- [ ] 4B.1 (P0, 35m, 4A.1, 3B.4) Supabase client + insertVault() (becomes stage 5). TEST: row id visible in dashboard.
+- [x] 4B.1 (P0, 35m, 4A.1, 3B.4) Supabase client + insertVault() (becomes stage 5). TEST: row id visible in dashboard.
 - [ ] 4B.2 (P0, 20m, 4B.1) source_type from filename prefix (bible_, sermon_, life_, tech_). TEST: 4 fixtures map correctly.
 - [ ] 4C.1 (P2, 30m, 4B.1) pgvector column. TEST: column exists.
 - [ ] 4C.2 (P2, 30m, 4C.1) Embed on insert. TEST: new rows have embeddings.

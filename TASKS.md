@@ -64,13 +64,13 @@ Legend: `[x]` done, `[ ]` to do. Format: ID (priority, minutes, depends on) task
 - [ ] 4C.3 (P2, 45m, 4C.2) `node search.js "patience"` returns top 5. TEST: 5 rows with scores.
 
 ## Epic 5: Writing and creative direction
-- [ ] 5A.1 (P0, 45m, 3B.4) Text pack: hook, outline, draft for Threads, X, LinkedIn. TEST: 3 platform objects.
-- [ ] 5A.2 (P0, 30m, 5A.1) Length validator (X 280, Threads 500) with regenerate. TEST: `node validate.js <item>` PASS.
+- [x] 5A.1 (P0, 45m, 3B.4) Text pack: hook, outline, draft for Threads, X, LinkedIn. TEST: 3 platform objects.
+- [x] 5A.2 (P0, 30m, 5A.1) Length validator (X 280, Threads 500) with regenerate. TEST: `node validate.js <item>` PASS.
 - [ ] 5A.3 (P0, 35m, 3B.4) 30-60s voiceover script. TEST: 75-150 words.
 - [ ] 5A.4 (P0, 25m, 3B.4) Talking-head outline. TEST: 4-7 bullets.
 - [x] 5A.5 (P0, 45m) Creative Director JSON (v1: hook, script_body, camera_setup, editing_cues, broll_query, beat_query). TEST: `--stage=3` PASS. Needs schema validation (3B.4).
 - [x] 5A.6 (P0, 30m) content_package.json written to item folder. TEST: file exists and parses. (brief.md still to do.)
-- [ ] 5A.7 (P0, 20m, 5A.6) Require your final.md before notify. TEST: stage 6 without final.md exits with a clear message.
+- [x] 5A.7 (P0, 20m, 5A.6) Require your final.md before notify. TEST: stage 6 without final.md exits with a clear message.
 
 ## Epic 6: Approval, distribution, safety
 - [ ] 6A.1 (P0, 60m, 1.0) Make scenario: webhook to Slack with Approve button. TEST: test payload shows a button.

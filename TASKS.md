@@ -54,6 +54,7 @@ Legend: `[x]` done, `[ ]` to do. Format: ID (priority, minutes, depends on) task
 - [ ] 1.16 Model memory: skip models that failed in the last 10 minutes and start with the last one that worked
 - [x] 1.17 Test harness: gate.js importable, npm test runs fixtures for every gate rule. TEST: npm test shows 7 passing
 - [x] 1.18 Tests for scriptcheck.js and packs.js. TEST: npm test shows 24 passing
+- [x] 1.19 Gate never moves a package back to an earlier status. TEST: npm test shows 35 passing
 
 ## Epic 4: Vault
 - [x] 4A.1 (P0, 40m) HUSTLE: Supabase project + content_vault table. TEST: `select count(*) from content_vault` returns 0.

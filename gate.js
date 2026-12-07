@@ -38,8 +38,10 @@ function check(dir) {
   if (copies.some((c) => c && c === norm(text))) problems.push("this is a copy of the AI draft, write your own version");
   problems.push(...bannedProblems({ hook: "", script_body: text }));
   if (problems.length) return { ok: false, problems };
+  const textChanged = !pkg.final || pkg.final.text !== text;
   pkg.final = { text, words, checked_at: new Date().toISOString() };
-  pkg.status = "final_written";
+  // Only move forward: a package that already has packs keeps its status unless your final text changed.
+  if (!pkg.status || pkg.status === "draft" || textChanged) pkg.status = "final_written";
   fs.writeFileSync(pPath, JSON.stringify(pkg, null, 2));
   return { ok: true, words };
 }
